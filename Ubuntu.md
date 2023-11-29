@@ -35,7 +35,42 @@ sudo apt install -y supervisor unzip xvfb
 TODO
 
 # Supervisor
+Create a config at `/home/user/atlas/atlas.supervisor.conf`
+
 ```
+[program:xvfb]
+user=user
+command=Xvfb :0 -noreset 
+autostart=false
+autorestart=true
+stderr_logfile=/home/user/atlas/log/xvfb/err.log
+stdout_logfile=/home/user/atlas/log/xvfb/out.log
+
+[program:evos-wine]
+user=user
+directory=/home/user/atlas/Evos/
+environment=WINEPREFIX="/home/user/.atlas/"
+command=wine /home/user/atlas/Evos/EvoS.Sandbox.exe
+autostart=false
+autorestart=true
+stderr_logfile=/home/user/atlas/log/evos/err.log
+stdout_logfile=/home/user/atlas/log/evos/out.log
+```
+
+You can set `autostart=true` if you want the app to start on boot. Xvfb is not required for running lobby server but it will be needed during .Net installation.
+
+You can optionally add web controls for Supervisor, just append following lines to the config (replacing username and password).
+```
+[inet_http_server]
+port=:9001
+username=username
+password=password
+```
+
+Then run
+```
+mkdir -p /home/user/atlas/log/evos
+mkdir -p /home/user/atlas/log/xvfb
 sed -i -e '/^files = / s/$/ \/home\/user\/atlas\/atlas\.supervisor\.conf/' /etc/supervisor/supervisord.conf
 sudo supervisorctl reread
 sudo supervisorctl update
