@@ -1,0 +1,92 @@
+(WIP) Example Ubuntu Jammy installation
+
+# Create a user if you don't have one
+```
+adduser user
+mkdir -p /home/user/.ssh
+touch /home/user/.ssh/authorized_keys
+chown -R user:user /home/user/.ssh
+chmod -R go= /home/user/.ssh
+echo 'user ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/user
+```
+
+Add ssh key to `/home/user/.ssh/authorized_keys` formatted as `ssh-rsa <key-without-whitespaces> <comment>`
+
+Following instructions assume that you are logged in as `user`.
+
+# Dependencies
+## Wine
+https://wiki.winehq.org/Ubuntu
+```
+sudo dpkg --add-architecture i386
+sudo mkdir -pm755 /etc/apt/keyrings
+sudo wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
+sudo wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/jammy/winehq-jammy.sources
+sudo apt update
+sudo apt install -y --install-recommends winehq-stable
+```
+
+## Other
+```
+sudo apt install -y supervisor unzip xvfb
+```
+
+# upload/unpack
+TODO
+
+# Supervisor
+```
+sed -i -e '/^files = / s/$/ \/home\/user\/atlas\/atlas\.supervisor\.conf/' /etc/supervisor/supervisord.conf
+sudo supervisorctl reread
+sudo supervisorctl update
+```
+
+# .NET
+Download installers into `/home/user/atlas/`:
+
+* https://aka.ms/dotnet-core-applaunch?missing_runtime=true&arch=x86&rid=win7-x86&apphost_version=7.0.5
+* https://aka.ms/dotnet-core-applaunch?framework=Microsoft.AspNetCore.App&framework_version=7.0.0&arch=x86&rid=win7-x86
+
+It is inadvisable to run Wine as root.
+```
+sudo supervisorctl start xvfb
+WINEPREFIX="/home/user/.atlas/" DISPLAY=":0.0" wine /home/user/atlas/dotnet-runtime-7.0.14-win-x86.exe /q
+WINEPREFIX="/home/user/.atlas/" DISPLAY=":0.0" wine /home/user/atlas/aspnetcore-runtime-7.0.14-win-x86.exe /q
+sudo supervisorctl stop xvfb
+```
+
+# MongoDB
+MongoDB 5+ is required.
+
+TODO
+
+# Nginx
+TODO
+
+# Firewall
+```
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH
+sudo ufw allow proto tcp from any to any port 80
+sudo ufw allow proto tcp from any to any port 6050
+sudo ufw allow proto tcp from any to any port 6060
+sudo ufw allow proto tcp from any to any port 9001
+sudo ufw enable
+```
+
+# Swap (optional)
+https://repost.aws/knowledge-center/ec2-memory-swap-file
+
+https://help.ubuntu.com/community/SwapFaq#How_much_swap_do_I_need.3F
+
+Create 2097152 KB of swap
+```
+sudo dd if=/dev/zero of=/swapfile bs=1024 count=2097152
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+sed -i -e '$a/swapfile swap swap defaults 0 0' /etc/fstab
+```
+
+To check if it is working `sudo swapon -s`
