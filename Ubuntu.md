@@ -32,10 +32,11 @@ sudo apt install -y supervisor unzip xvfb
 ```
 
 # Server files
-Upload `Evos.Sandbox.zip` to you server and unpack it, e.g.
+Upload [the latest](https://github.com/Zheneq/EvoS/releases/latest) `Evos.Sandbox.zip` to you server and unpack it, e.g.
 ```
 unzip /home/user/atlas/Evos.Sandbox.zip -d /home/user/atlas/Evos/
 ```
+Alternatively, you can build the binaries yourself. Make sure to upload configuration files as well.
 
 # Supervisor
 Create a config at `/home/user/atlas/atlas.supervisor.conf`
