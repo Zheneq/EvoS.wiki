@@ -1,4 +1,4 @@
-(WIP) Example Ubuntu Jammy installation
+**(WIP Example)** How to install on Ubuntu Jammy
 
 # Create a user if you don't have one
 ```
