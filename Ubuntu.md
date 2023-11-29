@@ -100,7 +100,59 @@ MongoDB 5+ is required.
 TODO
 
 # Nginx
-TODO
+```
+sudo apt update
+sudo apt install -y nginx
+```
+
+Create site config `/etc/nginx/sites-available/atlas`. Don't forget to replace `<your-ip>` and `<your-dns-name>` (if you don't have the latter, you can just omit it).
+```
+server {
+	listen 80;
+	listen [::]:80;
+	root /var/www/atlas/html;
+	index index.html index.htm index.nginx-debian.html;
+
+	server_name <your-ip> <your-dns-name>;
+
+	location /api/admin {
+		proxy_pass  http://127.0.0.1:3001;
+		proxy_set_header  X-Real-IP $remote_addr;
+		proxy_set_header  X-Forwarded-Proto https;
+		proxy_set_header  X-Forwarded-For $remote_addr;
+		proxy_set_header  X-Forwarded-Host $remote_addr;
+	}
+
+	location /api {
+		proxy_pass  http://127.0.0.1:3002;
+		proxy_set_header  X-Real-IP $remote_addr;
+		proxy_set_header  X-Forwarded-Proto https;
+		proxy_set_header  X-Forwarded-For $remote_addr;
+		proxy_set_header  X-Forwarded-Host $remote_addr;
+	}
+	
+	location / {
+		gzip_static on;
+		try_files $uri $uri/ @index;
+	}
+
+	location @index {
+		add_header Cache-Control no-store always;
+		try_files /index.html =404;
+	}
+}
+```
+
+If you want to enable admin page, upload [the latest](https://github.com/Zheneq/EvoS/releases/latest) `Evos.Admin.zip` to you server and unpack it
+```
+mkdir -p /var/www/atlas/html/
+unzip /home/user/atlas/Evos.Admin.zip -d /var/www/atlas/html/
+```
+
+```
+sudo ln -s /etc/nginx/sites-available/atlas /etc/nginx/sites-enabled/
+sudo nginx -s reload
+```
 
 ## Let's Encrypt
 TODO
