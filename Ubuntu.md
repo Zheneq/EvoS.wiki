@@ -31,8 +31,11 @@ sudo apt install -y --install-recommends winehq-stable
 sudo apt install -y supervisor unzip xvfb
 ```
 
-# upload/unpack
-TODO
+# Server files
+Upload `Evos.Sandbox.zip` to you server and unpack it, e.g.
+```
+unzip /home/user/atlas/Evos.Sandbox.zip -d /home/user/atlas/Evos/
+```
 
 # Supervisor
 Create a config at `/home/user/atlas/atlas.supervisor.conf`
