@@ -28,7 +28,7 @@ sudo apt install -y --install-recommends winehq-stable
 
 ## Other
 ```
-sudo apt install -y supervisor unzip xvfb
+sudo apt install -y supervisor zip unzip xvfb
 ```
 
 # Server files
